@@ -1,5 +1,5 @@
 // Dữ liệu dùng chung: tải một lần từ API hiện có, tính thêm thông tin phụ cho UI
-const API = 'http://localhost:8000';
+const API = 'http://localhost:8001';
 const LINE_ORDER = ['G', 'M', 'H', 'T', 'C', 'Y', 'Z', 'N', 'F'];
 const LINE_NAMES = {
     G: 'Ginza', M: 'Marunouchi', H: 'Hibiya', T: 'Tozai', C: 'Chiyoda',

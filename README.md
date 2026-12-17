@@ -77,14 +77,14 @@ Backend chỉ đọc `nodes.json` và `edges.json`. Thư mục `scripts/` dùng 
 
 Đồ thị được xây từ dữ liệu như sau:
 
-| Khái niệm                              | Trong project                                                                  |
-| -------------------------------------- | ------------------------------------------------------------------------------ |
-| Ga                                     | **Node** (một điểm trên bản đồ, tọa độ `[lon, lat]`)                           |
-| Đoạn nối hai ga liền kề trên một tuyến | **Edge**, có thuộc tính `line`                                                 |
-| Trọng số                               | `length` của edge (mét)                                                        |
-| Trạng thái tìm kiếm                    | **`(node, line)`**: đang ở ga nào và đang đi trên tuyến nào                    |
-| Heuristic                              | Khoảng cách haversine từ ga hiện tại tới ga đích (bán kính Trái Đất 6371000 m) |
-| Transfer penalty                       | Cộng thêm vào cost mỗi khi `line` thay đổi                                     |
+| Khái niệm                                    | Trong project                                                                               |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| Ga                                             | **Node** (một điểm trên bản đồ, tọa độ `[lon, lat]`)                      |
+| Đoạn nối hai ga liền kề trên một tuyến | **Edge**, có thuộc tính `line`                                                   |
+| Trọng số                                     | `length` của edge (mét)                                                                 |
+| Trạng thái tìm kiếm                        | **`(node, line)`**: đang ở ga nào và đang đi trên tuyến nào                |
+| Heuristic                                      | Khoảng cách haversine từ ga hiện tại tới ga đích (bán kính Trái Đất 6371000 m) |
+| Transfer penalty                               | Cộng thêm vào cost mỗi khi `line` thay đổi                                          |
 
 Vì trạng thái là `(node, line)` nên thuật toán biết được khi nào hành khách đổi tuyến. Khi đi từ trạng thái `(A, tuyến X)` sang cạnh thuộc tuyến Y khác X, cost cộng thêm `penalty`. Nhờ vậy số lần đổi tuyến được tính trực tiếp mà không cần cấu trúc đặc biệt.
 
@@ -106,11 +106,11 @@ Ví dụ: Asakusa → Shibuya với penalty 0 cho đường G > Z > C > G (3 l�
 
 ## 5. Dataset
 
-|                           |                      Số lượng |
-| ------------------------- | ----------------------------: |
-| Graph node (`nodes.json`) |                       **135** |
-| Edge (`edges.json`)       |                       **176** |
-| Trạng thái `(node, line)` |                       **185** |
+|                               |                   Số lượng |
+| ----------------------------- | ----------------------------: |
+| Graph node (`nodes.json`)   |                 **135** |
+| Edge (`edges.json`)         |                 **176** |
+| Trạng thái `(node, line)` |                 **185** |
 | Giá trị `line`            | 9 (G, M, H, T, C, Y, Z, N, F) |
 
 ### Vì sao 135 node mà không phải 180?
@@ -121,7 +121,7 @@ Tokyo Metro thường được giới thiệu là có khoảng **180 ga**, tính
 2. Các mã cùng tên ga được gộp thành 1 node, còn lại **144** tên ga khác nhau.
 3. **9 cụm chuyển tuyến** gồm hai ga khác tên được gộp tiếp thành 1 node, nên còn **135** node. Node gộp có tên dạng `Tên A / Tên B`:
 
-| Node gộp                         | Các tuyến     |
+| Node gộp                        | Các tuyến   |
 | -------------------------------- | ------------- |
 | Akasaka-mitsuke / Nagatacho      | G, M, N, Y, Z |
 | Tameike-sanno / Kokkai-gijidomae | C, G, M, N    |
@@ -166,14 +166,17 @@ Yêu cầu: **Python 3.10+**, **Docker** (hoặc MongoDB cài sẵn), trình duy
 ### Backend
 
 1. Chạy **MongoDB** ở cổng 27017. Với Docker, máy mới:
+
    ```bash
    docker run -d --name tokyo-metro-mongo -p 27017:27017 mongo:7
    ```
+
    Lần sau chỉ cần:
    ```bash
    docker start tokyo-metro-mongo
    ```
 2. Tạo môi trường ảo và cài thư viện:
+
    ```bash
    cd backend
    python -m venv .venv
@@ -181,13 +184,16 @@ Yêu cầu: **Python 3.10+**, **Docker** (hoặc MongoDB cài sẵn), trình duy
    pip install -r requirements.txt
    ```
 3. Đổi tên `.env.example` thành `.env` và điền biến môi trường. Với MongoDB local không có mật khẩu:
+
    ```text
    MONGO_HOST=localhost
    MONGO_PORT=27017
    MONGO_DB_NAME=tokyo_metro_map
    ```
+
    (Nếu không dùng `MONGO_USER`, `MONGO_PASSWORD` thì xóa hai dòng đó.)
 4. Chạy server:
+
    ```bash
    fastapi dev app/main.py
    ```
@@ -237,13 +243,13 @@ Chọn trên bản đồ và chọn trong sidebar luôn đồng bộ hai chiều
 
 Backend chạy tại `http://localhost:8000` (tài liệu tương tác ở `/docs`).
 
-| Method | Endpoint      | Mô tả                                                                                |
-| ------ | ------------- | ------------------------------------------------------------------------------------ |
+| Method | Endpoint        | Mô tả                                                                                       |
+| ------ | --------------- | --------------------------------------------------------------------------------------------- |
 | GET    | `/nodes/`     | Toàn bộ ga (GeoJSON FeatureCollection). Lọc bằng `?active=true` hoặc `?active=false` |
-| GET    | `/edges/`     | Toàn bộ đoạn nối, cùng cách lọc                                                      |
-| PATCH  | `/nodes/{id}` | Đặt trạng thái ga, body JSON là `true` hoặc `false`                                  |
+| GET    | `/edges/`     | Toàn bộ đoạn nối, cùng cách lọc                                                       |
+| PATCH  | `/nodes/{id}` | Đặt trạng thái ga, body JSON là `true` hoặc `false`                                 |
 | PATCH  | `/edges/{id}` | Đặt trạng thái đoạn nối, body như trên                                               |
-| GET    | `/path/`      | Tìm đường: `lon1`, `lat1`, `lon2`, `lat2`, `penalty`                                 |
+| GET    | `/path/`      | Tìm đường: `lon1`, `lat1`, `lon2`, `lat2`, `penalty`                            |
 
 `/path/` trả về FeatureCollection gồm các edge theo thứ tự đi và các node. Trường `properties` có `id` (ID các ga từ đầu đến cuối), `name`, `line` (tuyến của từng chặng), `total_transfers` và `length` (mét). Nếu không có đường đi, kết quả là `{"message": "Path not found"}`.
 
@@ -257,10 +263,10 @@ Backend chạy tại `http://localhost:8000` (tài liệu tương tác ở `/doc
 
 Một số route để tự kiểm tra bằng tay (penalty 2000 nếu không ghi khác):
 
-| Từ → Đến                      | Kết quả mong đợi                    |
-| ----------------------------- | ----------------------------------- |
+| Từ → Đến                   | Kết quả mong đợi                     |
+| ------------------------------ | ---------------------------------------- |
 | Asakusa → Shibuya             | 13.68 km, 0 lần đổi tuyến (tuyến G) |
-| Asakusa → Shibuya (penalty 0) | 12.75 km, 3 lần đổi tuyến           |
+| Asakusa → Shibuya (penalty 0) | 12.75 km, 3 lần đổi tuyến            |
 | Honancho → Shinjuku           | 4.46 km, 0 lần đổi tuyến (tuyến M)  |
 
 ## 11. Hạn chế
@@ -277,12 +283,12 @@ Một số route để tự kiểm tra bằng tay (penalty 2000 nếu không ghi
 
 ## 12. Khắc phục sự cố
 
-| Triệu chứng                                      | Cách xử lý                                                                          |
-| ------------------------------------------------ | ----------------------------------------------------------------------------------- |
-| Trang báo "Cannot load the network from the API" | Backend hoặc MongoDB chưa chạy. Kiểm tra `docker ps` và terminal chạy `fastapi dev` |
-| Backend báo lỗi kết nối MongoDB                  | Chạy `docker start tokyo-metro-mongo`, kiểm tra `.env`                              |
-| Vẫn thấy giao diện cũ                            | Bấm Ctrl+F5 để bỏ cache                                                             |
-| Bản đồ nền màu xám nhưng ga và đường vẫn hiện    | Trình duyệt không tải được tile, xem bên dưới                                       |
+| Triệu chứng                                              | Cách xử lý                                                                                 |
+| ---------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Trang báo "Cannot load the network from the API"          | Backend hoặc MongoDB chưa chạy. Kiểm tra `docker ps` và terminal chạy `fastapi dev` |
+| Backend báo lỗi kết nối MongoDB                        | Chạy `docker start tokyo-metro-mongo`, kiểm tra `.env`                                  |
+| Vẫn thấy giao diện cũ                                  | Bấm Ctrl+F5 để bỏ cache                                                                   |
+| Bản đồ nền màu xám nhưng ga và đường vẫn hiện | Trình duyệt không tải được tile, xem bên dưới                                       |
 
 ### Bản đồ nền không hiện
 
@@ -297,9 +303,9 @@ Mở thử https://tile.openstreetmap.de/12/3637/1612.png trong trình duyệt: 
 
 **Nhóm 3**
 
-| MSSV      | Họ tên                 |
-| --------- | ---------------------- |
+| MSSV      | Họ tên                   |
+| --------- | -------------------------- |
 | 202416634 | Nguyễn Cảnh Châu Tuấn  |
-| 202416469 | Lê Huyền Duy           |
+| 202416469 | Lê Huyền Duy             |
 | 202416649 | Nguyễn Đăng Thành Vinh |
-| 202416510 | Nguyễn Việt Hưng       |
+| 202416510 | Nguyễn Việt Hưng        |
